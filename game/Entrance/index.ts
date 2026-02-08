@@ -19,7 +19,6 @@ export default createPlugin({
         app.on('refresh', (_, ctx) => {
             const passed = [
                 'BesiegeWithoutAssault',
-                'CAPTCHA',
                 'CatchGlowworm',
                 'CountLightsOut',
                 'DigitalCircuit',

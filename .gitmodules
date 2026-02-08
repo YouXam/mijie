@@ -1,0 +1,3 @@
+[submodule "game/2026-puzzle"]
+	path = game/2026-puzzle
+	url = git@github.com:cppHusky/2026-puzzle
