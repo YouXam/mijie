@@ -17,6 +17,6 @@ export default createPlugin({
 	],
 	checker(ans,ctx){
 		const regex=/^\s*noisy\s*shadows\s*in\s*the\s*horizon\s*$/i;
-		return ans.match(regex);
+		return regex.test(ans);
 	},
 });
