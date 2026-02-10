@@ -10,16 +10,31 @@ export class GameProcess {
      * }
      * ```
      */
-    readonly passed: Record<string, number> = {};
-    readonly gameover: boolean;
+    passed: Record<string, number> = {};
+    gameover: boolean;
+    changed: boolean;
     constructor(data: any, gameover: boolean) {
-        this.passed = {}
+        this.passed = {};
         this.gameover = gameover || false;
+        this.changed = false;
         if (data && typeof data === 'object') {
             this.passed = data;
         }
     }
-    
+
+    pass(pid: string, points: number) {
+        if (this.passed[pid] !== points) {
+            this.passed[pid] = points;
+            this.changed = true;
+        }
+    }
+
+    setGameover() {
+        if (!this.gameover) {
+            this.gameover = true;
+            this.changed = true;
+        }
+    }
 }
 
 export class GameStorage {
