@@ -7,10 +7,10 @@ const PRESET_COLORS: Rgb[] = [
 	[255, 0, 0],     // red
 	[0, 255, 0],     // green
 	[0, 0, 255],     // blue
+	[255, 255, 255], // white
 	[0, 255, 255],   // cyan
 	[255, 0, 255],   // magenta
 	[255, 255, 0],   // yellow
-	[255, 255, 255], // white
 ];
 
 function roundTiesEven(x: number): number {
@@ -74,7 +74,7 @@ export default createPlugin({
 	description:{
 		before_solve:{
 			mdv:{
-				main:"App.vue",
+				main:"main.md",
 				include:["./**/*"],
 			},
 		},

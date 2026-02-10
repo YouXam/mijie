@@ -1,5 +1,16 @@
 <template>
 	<div class="color-blending">
+		<div class="shortcut-hint">
+			<span class="hint-btn">?</span>
+			<div class="hint-popup">
+				<div class="hint-title">快捷键</div>
+				<div>1-8 选择颜色</div>
+				<div>WASD 选择边缘方块（预览叠加效果）</div>
+				<div>C 叠加选中的颜色</div>
+				<div>E/Q 增/减透明度</div>
+				<div>Esc 取消选择方块</div>
+			</div>
+		</div>
 		<div class="top-area">
 			<div class="cross-section">
 				<h3>目标颜色</h3>
@@ -72,7 +83,7 @@
 							<span v-if="isMatched(4)" class="match-mark">&#10003;</span>
 						</div>
 						<div class="cross-cell square center-op"
-							:class="{ matched: isMatched(0) }"
+							:class="{ matched: isMatched(0), hovering: hoverIndex >= 1 && hoverIndex <= 4 }"
 							:style="{ backgroundColor: rgbStr(displayColors[0]) }">
 							<span class="color-label">{{ hexStr(displayColors[0]) }}</span>
 							<span v-if="isMatched(0)" class="match-mark">&#10003;</span>
@@ -108,10 +119,10 @@
 			<div class="alpha-area">
 				<h3>Alpha 透明度</h3>
 				<div class="alpha-controls">
-					<input type="range" min="0" max="10000" step="1" v-model.number="alphaValue" class="alpha-slider" />
+					<input type="range" min="0" max="10000" step="1" v-model.number="alphaValue" class="alpha-slider" @change="e => e.target.blur()" />
 					<div class="alpha-input-group">
 						<span class="alpha-prefix">&#945; = </span>
-						<input type="number" min="0" max="10000" step="1" v-model.number="alphaValue" class="alpha-input" />
+						<input type="number" min="0" max="10000" step="1" v-model.number="alphaValue" class="alpha-input" ref="alphaInputRef" @focus="e => e.target.select()" @blur="e => e.target.blur()" @keydown.enter="e => e.target.blur()" @keydown.esc="e => e.target.blur()" />
 						<span class="alpha-suffix"> / 10000 = {{ (alphaValue / 10000).toFixed(4) }}</span>
 					</div>
 				</div>
@@ -126,7 +137,7 @@
 </template>
 
 <script setup>
-import { ref, inject, onMounted, computed } from 'vue';
+import { ref, inject, onMounted, onUnmounted, computed } from 'vue';
 
 const api = inject('api');
 
@@ -135,24 +146,31 @@ const presetColors = [
 	[255, 0, 0],
 	[0, 255, 0],
 	[0, 0, 255],
+	[255, 255, 255],
 	[0, 255, 255],
 	[255, 0, 255],
 	[255, 255, 0],
-	[255, 255, 255],
 ];
 
-const colorNames = ['黑', '红', '绿', '蓝', '青', '紫', '黄', '白'];
+const colorNames = ['黑', '红', '绿', '蓝', '白', '青', '紫', '黄'];
 // Indices of dark colors that need white label text
-const darkColorIndices = [0, 1, 3, 5]; // black, red, blue, magenta
+const darkColorIndices = [0, 1, 3, 6]; // black, red, blue, magenta
 
 const target = ref([[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]);
 const current = ref([[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]);
-const selectedColorIndex = ref(7); // white by default
-const alphaValue = ref(0);
-const hoverIndex = ref(-1);
+const selectedColorIndex = ref(4); // white by default
+const alphaValue = ref(5000);
+const mouseHoverIndex = ref(-1);
+const keyHoverIndex = ref(-1);
+// Mouse pointer takes precedence over keyboard
+const hoverIndex = computed(() => {
+	if (mouseHoverIndex.value >= 0) return mouseHoverIndex.value;
+	return keyHoverIndex.value;
+});
 const message = ref('');
 const won = ref(false);
 const loading = ref(false);
+const alphaInputRef = ref(null);
 
 function roundTiesEven(x) {
 	const floor = Math.floor(x);
@@ -202,12 +220,12 @@ function isMatched(blockIndex) {
 
 function onHover(index) {
 	if (!won.value) {
-		hoverIndex.value = index;
+		mouseHoverIndex.value = index;
 	}
 }
 
 function onUnhover() {
-	hoverIndex.value = -1;
+	mouseHoverIndex.value = -1;
 }
 
 async function onConfirm(index) {
@@ -232,7 +250,7 @@ async function onConfirm(index) {
 	} catch (e) {
 		message.value = '操作失败，请重试';
 	}
-	hoverIndex.value = -1;
+	keyHoverIndex.value = -1;
 	loading.value = false;
 }
 
@@ -253,7 +271,71 @@ async function resetGame() {
 	loading.value = false;
 }
 
+// WASD mapping: W=top(1), D=right(2), S=bottom(3), A=left(4)
+const wasdMap = { w: 1, d: 2, s: 3, a: 4 };
+
+function onKeyDown(e) {
+	// Don't capture when typing in a text input (allow range slider)
+	if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+		if (!(e.target.tagName === 'INPUT' && e.target.type === 'range')) return;
+	}
+	if (won.value) return;
+
+	// Number keys 1-8: select foreground color
+	const num = parseInt(e.key);
+	if (num >= 1 && num <= 8) {
+		selectedColorIndex.value = num - 1;
+		e.preventDefault();
+		return;
+	}
+
+	// WASD: hover over edge block
+	const lower = e.key.toLowerCase();
+	if (wasdMap[lower] !== undefined) {
+		keyHoverIndex.value = wasdMap[lower];
+		e.preventDefault();
+		return;
+	}
+
+	// C: confirm blend on currently hovered block
+	if (lower === 'c') {
+		const idx = hoverIndex.value;
+		if (idx >= 1 && idx <= 4) {
+			onConfirm(idx);
+		}
+		e.preventDefault();
+		return;
+	}
+
+	// E/Q: increase/decrease alpha by 100
+	if (lower === 'e') {
+		alphaValue.value = Math.min(10000, Number(alphaValue.value) + 1);
+		e.preventDefault();
+		return;
+	}
+	if (lower === 'q') {
+		alphaValue.value = Math.max(0, Number(alphaValue.value) - 1);
+		e.preventDefault();
+		return;
+	}
+
+	// Escape: clear keyboard hover
+	if (e.key === 'Escape') {
+		keyHoverIndex.value = -1;
+		e.preventDefault();
+	}
+
+	// I: focus alpha input
+	if (lower === 'i') {
+		if (alphaInputRef.value) {
+			alphaInputRef.value.focus();
+		}
+		e.preventDefault();
+	}
+}
+
 onMounted(async () => {
+	window.addEventListener('keydown', onKeyDown);
 	try {
 		const result = await api('init');
 		if (result) {
@@ -272,6 +354,10 @@ onMounted(async () => {
 		message.value = '加载失败，请刷新页面';
 	}
 });
+
+onUnmounted(() => {
+	window.removeEventListener('keydown', onKeyDown);
+});
 </script>
 
 <style scoped>
@@ -280,6 +366,59 @@ onMounted(async () => {
 	max-width: 900px;
 	margin: 0 auto;
 	padding: 20px;
+	position: relative;
+}
+
+.shortcut-hint {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+}
+
+.hint-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	border: 1px solid rgba(255, 255, 255, 0.4);
+	color: rgba(255, 255, 255, 0.6);
+	font-size: 14px;
+	font-weight: bold;
+	cursor: pointer;
+	margin-left: auto;
+}
+
+.hint-popup {
+	display: none;
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: 9999;
+	background: rgba(30, 30, 30, 0.95);
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 6px;
+	padding: 8px 12px;
+	font-size: 12px;
+	font-family: monospace;
+	color: rgba(255, 255, 255, 0.7);
+	line-height: 1.6;
+	white-space: nowrap;
+}
+
+.shortcut-hint:hover .hint-popup {
+	display: block;
+}
+
+.shortcut-hint:hover .hint-btn {
+	display: none;
+}
+
+.hint-title {
+	font-weight: bold;
+	color: rgba(255, 255, 255, 0.9);
+	margin-bottom: 2px;
 }
 
 h3 {
@@ -397,7 +536,8 @@ h3 {
 
 .color-circles {
 	display: grid;
-	grid-template-columns: repeat(2, 1fr);
+	grid-template-rows: repeat(4, 1fr);
+	grid-auto-flow: column;
 	gap: 12px;
 }
 
