@@ -126,7 +126,6 @@ export default createPlugin({
 			// Check win condition
 			const won = current.every((c, i) => rgbEqual(c, target[i]));
 			if (won) {
-				ctx.pass('PASSED');
 				// Re-save state in case ctx.pass() clears gameStorage
 				ctx.gameStorage.set('target', target);
 				ctx.gameStorage.set('current', current);
