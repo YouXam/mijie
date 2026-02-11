@@ -389,7 +389,7 @@ export default createPlugin({
 			},
 		},
 	},
-	points:10,
+	points:1,
 	inputs:false,
 	next:[
 		{pid:"quater-prime",description:"循规蹈矩解完三道谜题"},
