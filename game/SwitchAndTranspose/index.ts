@@ -144,11 +144,12 @@ export default createPlugin({
 			},
 		},
 	},
-	points:10,
+	points:1,
 	inputs:false,
 	next:[
 		{pid:"check-point",description:"循规蹈矩解完最后一题"},
 	],
+	bgm:"./mus_vsasgore.ogg",
 	server(app){
 		app.on("init", async (_, ctx) => {
 			const state = getRuntimeState(ctx.username, true);

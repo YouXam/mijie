@@ -44,7 +44,7 @@ function findPrimeIndexAtOrAfter(timestamp:number):number{
 	let left=0;
 	let right=PRIME_LIST.length-1;
 	let answer=-1;
-	while(left<=right){
+	while(left <=right){
 		const mid=Math.floor((left+right)/2);
 		if(PRIME_LIST[mid]>=timestamp){
 			answer=mid;
@@ -63,11 +63,12 @@ export default createPlugin({
 			content:"在合适的时机按下提交键。"
 		},
 	},
-	points:10,
+	points:1,
 	inputs:true,
 	next:[
 		{pid:"switch-and-transpose",description:"循规蹈矩解完两道谜题"},
 	],
+	bgm:"./Search II.mp3",
 	checker(_ans,ctx){
 		const now=Math.floor(Date.now()/1000);
 		const storedLastSubmitIndex=ctx.gameStorage.get<number>("lastSubmitIndex");

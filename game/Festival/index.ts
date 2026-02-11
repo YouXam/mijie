@@ -33,7 +33,7 @@ export default createPlugin({
 			},
 		},
 	},
-	points:10,
+	points:1,
 	inputs:answer.map((row,i)=>(
 		row.map((item,j)=>({
 			name:item.id,
@@ -45,6 +45,7 @@ export default createPlugin({
 		{pid:"chain",description:"循规蹈矩解完五道谜题"},
 		{pid:"color-blending",description:"一飞冲天直达最后一关"},
 	],
+	bgm:"./mus_papyrusboss.ogg",
 	checker(ans, ctx) {
 		const target = answer.flat();
 		let errors = 0;

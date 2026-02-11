@@ -10,11 +10,12 @@ export default createPlugin({
 			},
 		},
 	},
-	points:10,
+	points:1,
 	inputs:true,
 	next:[
 		{pid:"uno-rubik",description:"循规蹈矩解完四道谜题"},
 	],
+	bgm:"./My-head-spins.ogg",
 	checker(ans,ctx){
 		const regex=/^\s*noisy\s*shadows\s*in\s*the\s*horizon\s*$/i;
 		return regex.test(ans);

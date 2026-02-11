@@ -79,11 +79,12 @@ export default createPlugin({
 			},
 		},
 	},
-	points:100,
+	points:9999994,
 	inputs:false,
 	next:[
-		{pid:"check-point",description:"恭喜通过解谜末班车史上最难关卡"},
+		{pid:"check-point",description:"直达最后一题"},
 	],
+	bgm:"./This-is-a-mission.ogg",
 	server(app){
 		// Initialize or return current game state
 		app.on('init', async (_, ctx) => {
@@ -129,6 +130,7 @@ export default createPlugin({
 				// Re-save state in case ctx.pass() clears gameStorage
 				ctx.gameStorage.set('target', target);
 				ctx.gameStorage.set('current', current);
+				ctx.msg("恭喜通过解谜末班车史上最难关卡");
 			}
 
 			return { current, won };
