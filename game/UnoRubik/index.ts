@@ -412,6 +412,9 @@ export default createPlugin({
 			player = turn[player];
 			setRuntimeState(ctx.username, rubik, player);
 			const state = buildState(rubik, player);
+			if (state.won) {
+				ctx.pass();
+			}
 			return state;
 		});
 
@@ -440,6 +443,9 @@ export default createPlugin({
 				setRuntimeState(ctx.username, rubik, player);
 			}
 			const state = buildState(rubik, player);
+			if (state.won) {
+				ctx.pass();
+			}
 			return state;
 		});
 

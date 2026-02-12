@@ -130,7 +130,11 @@ function isIntegerInRange(value: number, min: number, max: number): boolean {
 }
 
 function updateAfterOperation(state: RuntimeState, ctx: { pass: (msg?: string) => void }) {
+	const wasWon = state.won;
 	state.won = isSolved(state.matrix);
+	if (!wasWon && state.won) {
+		ctx.pass();
+	}
 }
 
 export default createPlugin({
