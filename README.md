@@ -16,6 +16,8 @@ Mijie（谜界）是一个专为解谜游戏设计的网络平台，支持高度
 
 ## 部署
 
+### 本地部署
+
 1. Clone 本项目
 2. 安装 [Bun](https://bun.sh/), [Node.js](https://nodejs.org)
 3. 安装后端依赖
@@ -47,6 +49,45 @@ Mijie（谜界）是一个专为解谜游戏设计的网络平台，支持高度
     bun start
     ```
 9. 访问 `http://localhost:3000` 并注册账号，第一个注册的账号会自动成为管理员
+
+### 部署到服务器
+
+以 Debian 13 服务器和 `cpphusky.xyz` 域名为例。
+
+1. 安装必要和需要的软件包。注：MongoDB 不在官方库中，需要单独安装。
+```bash
+apt update && apt install -y npm nodejs caddy # git vim rsync
+```
+2. 像[本地布署](#本地布署)那样，确保 `bun start` 可以正常启动。
+3. 编写一个 systemd 单元，比如 `mijie.service`，可参考以下格式：
+```ini
+[Unit]
+Description=Mijie
+After=network.target
+[Service]
+Type=simple
+WorkingDirectory=/opt/mijie
+ExecStart=/usr/local/bin/bun start
+Restart=on-failure
+RestartSec=5s
+KillMode=control-group
+StandardOutput=journal
+StandardError=journal
+[Install]
+WantedBy=multi-user.target
+```
+4. 编写一个 `Caddyfile`，位于 `/etc/caddy/Caddyfile`：
+```caddyfile
+cpphusky.xyz {
+    reverse_proxy localhost:3000
+}
+```
+5. 开启 `mijie.service` 和 `caddy.service`。
+```bash
+systemctl enable --now caddy.service mijie.service
+```
+6. 在 Cloudflare Dashboard 配置 DNS，使 `cpphusky.xyz` 指向你的服务器 IP。你可以通过 `ip a` 查得服务器的 IP。
+7. 在 Cloudflare Dashboard 配置 TLS/SSL，要求使用 Full (strict)。
 
 ## 如何配置比赛？
 
