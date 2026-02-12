@@ -126,11 +126,9 @@ export default createPlugin({
 			// Check win condition
 			const won = current.every((c, i) => rgbEqual(c, target[i]));
 			if (won) {
-				// Re-save state in case ctx.pass() clears gameStorage
 				ctx.pass();
 				ctx.gameStorage.set('target', target);
 				ctx.gameStorage.set('current', current);
-				ctx.msg("恭喜通过解谜末班车史上最难关卡");
 			}
 
 			return { current, won };

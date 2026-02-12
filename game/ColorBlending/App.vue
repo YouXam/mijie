@@ -244,7 +244,7 @@ async function onConfirm(index) {
 			current.value = result.current;
 			if (result.won) {
 				won.value = true;
-				message.value = '恭喜你完成了颜色合成谜题！';
+				message.value = '恭喜你完成了解谜末班车史上最难关卡！';
 			}
 		}
 	} catch (e) {
