@@ -60,7 +60,11 @@ export default createPlugin({
 	pid:"quater-prime",
 	description:{
 		before_solve:{
-			content:"在合适的时机按下提交键。"
+			content:`
+你可以在任何时机提交。
+
+你的作答根本无关紧要。
+			`
 		},
 	},
 	points:1,

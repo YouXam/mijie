@@ -153,11 +153,6 @@ function applyState(next) {
 		return;
 	}
 	state.value = next;
-	if (next.won) {
-		message.value = "已通关";
-	} else {
-		message.value = "";
-	}
 }
 
 async function request(event, payload) {

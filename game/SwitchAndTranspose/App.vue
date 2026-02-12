@@ -20,7 +20,7 @@
 						selected: selectedColumns.includes(colNum - 1),
 						hovered: hoveredColumn === colNum - 1,
 					}"
-					:disabled="won || loading"
+					:disabled="won"
 					@click="selectColumn(colNum - 1)"
 					@mouseenter="onAxisColumnEnter(colNum - 1)"
 					@mouseleave="onAxisColumnLeave"
@@ -35,7 +35,7 @@
 							selected: selectedRows.includes(rowIndex),
 							hovered: hoveredRow === rowIndex,
 						}"
-						:disabled="won || loading"
+						:disabled="won"
 						@click="selectRow(rowIndex)"
 						@mouseenter="onAxisRowEnter(rowIndex)"
 						@mouseleave="onAxisRowLeave"
@@ -48,7 +48,7 @@
 						:key="`cell-${rowIndex}-${colIndex}`"
 						class="matrix-cell"
 						:class="cellClass(rowIndex, colIndex)"
-						:disabled="won || loading"
+						:disabled="won"
 						@click="onCellClick(rowIndex, colIndex)"
 						@mouseenter="onCellEnter(rowIndex, colIndex)"
 						@mouseleave="onCellLeave"
