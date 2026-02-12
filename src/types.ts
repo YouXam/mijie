@@ -103,7 +103,6 @@ export type Plugin<T extends KeysType> = {
         filename: string,
         info?: string
     }>
-    bgm?: string,
 }
 
 type ExtractNames<T extends readonly { name: string }[]> = {

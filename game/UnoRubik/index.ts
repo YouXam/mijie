@@ -394,7 +394,6 @@ export default createPlugin({
 	next:[
 		{pid:"quater-prime",description:"循规蹈矩解完三道谜题"},
 	],
-	bgm:"Wrap-and-weft.ogg",
 	server(app){
 		app.on("init", async (_, ctx) => {
 			const { rubik, player } = getRuntimeState(ctx.username, true);

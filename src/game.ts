@@ -136,10 +136,6 @@ class Plugins {
                     console.log(`Failed to load plugin ${folder}: missing description.before_solve.mdv or description.before_solve.md`);
                     return
                 }
-                if (plugin.bgm !== undefined && typeof plugin.bgm !== 'string') {
-                    console.log(`Failed to load plugin ${folder}: bgm must be a string`);
-                    return
-                }
                 plugin.pid = plugin.pid.toLowerCase()
                 if (plugin.record === false) this.hiddenRecord.push(plugin.pid)
                 if (plugin.next && typeof plugin.next == "object" && plugin.next.length) {
@@ -245,13 +241,6 @@ function checkAllowedFiles(root: string, { include, exclude }: { include: string
     }
 
     return false;
-}
-
-function normalizePluginAssetPath(targetPath: string) {
-    return targetPath
-        .replace(/\\/g, '/')
-        .replace(/^(\.\/)+/, '')
-        .replace(/^\/+/, '');
 }
 
 async function insertRecord(db: Db, record: Record<string, any>) {
@@ -408,7 +397,6 @@ export default function game(db: Db) {
                 name: cur.name,
                 manualScores: cur.manualScores,
                 inputs: cur.inputs,
-                bgm: cur.bgm,
             };
             return;
         }
@@ -420,7 +408,6 @@ export default function game(db: Db) {
             manualScores: cur.manualScores,
             files: cur.files,
             inputs: cur.inputs,
-            bgm: cur.bgm,
             percent: await plugins.getPercent(cur.pid, db)
         };
     });
@@ -907,8 +894,6 @@ export default function game(db: Db) {
         const cur = await checkPre(ctx);
         const root = path.join(__dirname, '../game', cur.folder!)
         const absolutePath = path.join(root, filePath);
-        const normalizedFilePath = normalizePluginAssetPath(filePath);
-        const normalizedBgmPath = cur.bgm ? normalizePluginAssetPath(cur.bgm) : '';
         const ext = path.extname(absolutePath);
         const patterns = {
             before_solve: {
@@ -935,27 +920,25 @@ export default function game(db: Db) {
                 res.setHeader('Content-Type', 'text/plain; charset=utf-8');
             }
         }
-        async function sendPluginFile() {
+        if (checkAllowedFiles(root, patterns.before_solve, filePath)
+            || checkAllowedFiles(root, patterns.after_solve, filePath)
+            || checkAllowedFiles(root, patterns.admin, filePath)) {
             await checkBrotli(absolutePath);
             await send(ctx, filePath, { root, setHeaders });
             compressBrotli(absolutePath);
-        }
-        if (checkAllowedFiles(root, patterns.before_solve, filePath)
-            || checkAllowedFiles(root, patterns.after_solve, filePath)
-            || checkAllowedFiles(root, patterns.admin, filePath)
-            || (normalizedBgmPath.length > 0 && normalizedBgmPath === normalizedFilePath)) {
-            await sendPluginFile();
             return
         }
         if (!cur.files?.length
             || !cur.files.some(x => {
-                if (typeof x == "string") return normalizePluginAssetPath(x) == normalizedFilePath;
-                else return normalizePluginAssetPath(x.filename) == normalizedFilePath;
+                if (typeof x == "string") return x == filePath;
+                else return x.filename == filePath;
             })
         ) {
             ctx.throw(403, `Access denied`)
         }
-        await sendPluginFile();
+        await checkBrotli(absolutePath);
+        await send(ctx, filePath, { root, setHeaders });
+        compressBrotli(absolutePath);
     });
 
     router.get('/record', async (ctx) => {

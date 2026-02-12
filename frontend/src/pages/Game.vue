@@ -164,7 +164,6 @@ import Problem from '@/components/Problem.vue'
 import FileList from '@/components/FileList.vue'
 import NextList from '@/components/NextList.vue'
 import { getKeys } from '@/tools/keys'
-import { setBgmTrack, clearBgmTrack } from '@/tools/bgm'
 
 const Mdv = defineAsyncComponent(() => import('@/components/Mdv.vue'))
 const answers = ref([])
@@ -217,7 +216,6 @@ onMounted(() => {
 })
 onUnmounted(() => {
     window.removeEventListener('keydown', onKeydown)
-    clearBgmTrack()
 })
 if (hintr) {
     try {
@@ -274,20 +272,6 @@ function down() {
 
 function downloadFile(file) {
     download(`/api/file/${router.currentRoute.value.params.pid}/${file}`, file)
-}
-
-function normalizePluginAssetPath(assetPath) {
-    return assetPath
-        .replace(/\\/g, '/')
-        .replace(/^(\.\/)+/, '')
-        .replace(/^\/+/, '')
-}
-
-function getPluginAssetUrl(pid, assetPath) {
-    const normalizedPath = normalizePluginAssetPath(assetPath || '')
-    if (!normalizedPath.length) return ''
-    const encodedPath = normalizedPath.split('/').map(encodeURIComponent).join('/')
-    return `/api/file/${encodeURIComponent(pid)}/${encodedPath}`
 }
 
 function checkIfResultInViewport() {
@@ -429,16 +413,6 @@ document.addEventListener('scroll', () => {
         if (res.inputs) answers.value = res.inputs?.map(() => '')
         percent.value = res.percent
         if (res.files && res.files.length) files.value = res.files
-        if (res.bgm) {
-            const bgmUrl = getPluginAssetUrl(router.currentRoute.value.params.pid, res.bgm)
-            if (bgmUrl.length) {
-                setBgmTrack(bgmUrl)
-            } else {
-                clearBgmTrack()
-            }
-        } else {
-            clearBgmTrack()
-        }
         document.title = res.name + ' | ' + document.title.split(' | ')[1]
         localStorage.setItem('continue', router.currentRoute.value.fullPath)
     } catch (err) {

@@ -84,7 +84,6 @@ export default createPlugin({
 	next:[
 		{pid:"check-point",description:"直达最后一题"},
 	],
-	bgm:"./This-is-a-mission.ogg",
 	server(app){
 		// Initialize or return current game state
 		app.on('init', async (_, ctx) => {

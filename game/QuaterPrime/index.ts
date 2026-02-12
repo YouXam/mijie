@@ -2,8 +2,8 @@ import {createPlugin} from "../../src/types";
 
 const PRIME_TOLERANCE_SECONDS = 5;
 
-const RANGE_START = Math.floor(Date.UTC(2026, 1, 11, 0, 0, 0) / 1000);
-const RANGE_END = Math.floor(Date.UTC(2026, 1, 14, 0, 0, 0) / 1000);
+const RANGE_START = Math.floor(Date.now()/1000);
+const RANGE_END = RANGE_START+3*24*60*60;
 
 function buildPrimeList(start: number, end: number): number[] {
 	if (end < 2 || end < start) return [];
@@ -72,7 +72,6 @@ export default createPlugin({
 	next:[
 		{pid:"switch-and-transpose",description:"循规蹈矩解完两道谜题"},
 	],
-	bgm:"./Search II.mp3",
 	checker(_ans,ctx){
 		const now=Math.floor(Date.now()/1000);
 		const storedLastSubmitIndex=ctx.gameStorage.get<number>("lastSubmitIndex");

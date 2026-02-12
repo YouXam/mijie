@@ -9,8 +9,8 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { 
     faRankingStar, faCodeMerge, faChartBar, faUser, faGear, faBarsStaggered, faRightFromBracket,
     faFileArrowDown, faCircleInfo, faCircleCheck, faTriangleExclamation, faCircleXmark,
-    faAnglesDown, faArrowsRotate, faXmark, faAddressBook, faNoteSticky, faTrash, faChalkboard,
-    faTrophy, faVolumeHigh, faVolumeXmark
+    faAnglesDown, faArrowsRotate, faXmark, faAddressBook, faNoteSticky, faTrash, faChalkboard, 
+    faTrophy
 } from '@fortawesome/free-solid-svg-icons';
 
 [
@@ -33,9 +33,7 @@ import {
     faNoteSticky,
     faTrash,
     faChalkboard,
-    faTrophy,
-    faVolumeHigh,
-    faVolumeXmark
+    faTrophy
 ].forEach(icon => library.add(icon));
 
 createApp(App)
