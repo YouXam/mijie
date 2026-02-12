@@ -121,6 +121,7 @@ export default createPlugin({
 				break;
 			case 4:
 				ctx.msg("QuaterPrime");
+				ctx.gameStorage.set("primeCount",0);
 				return true;
 				break;
 			default:
