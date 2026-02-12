@@ -2,8 +2,8 @@ import {createPlugin} from "../../src/types";
 
 const PRIME_TOLERANCE_SECONDS = 5;
 
-const RANGE_START = Math.floor(Date.now()/1000);
-const RANGE_END = RANGE_START+3*24*60*60;
+const RANGE_START = Math.floor((new Date("2026-02-12 19:19:19 GMT+8")).getTime()/1000);
+const RANGE_END = Math.floor((new Date("2026-02-20 19:19:19 GMT+8")).getTime()/1000);
 
 function buildPrimeList(start: number, end: number): number[] {
 	if (end < 2 || end < start) return [];
@@ -74,42 +74,41 @@ export default createPlugin({
 	],
 	checker(_ans,ctx){
 		const now=Math.floor(Date.now()/1000);
-		const storedLastSubmitIndex=ctx.gameStorage.get<number>("lastSubmitIndex");
-		const storedPrimeCount=ctx.gameStorage.get<number>("primeCount")??0;
+		let submitIndex=ctx.gameStorage.get<number>("submitIndex");
+		let primeCount=ctx.gameStorage.get<number>("primeCount")??0;
 		const startSecond=now-PRIME_TOLERANCE_SECONDS;
 		const startIndex=findPrimeIndexAtOrAfter(startSecond);
-		let nextPrimeCount=storedPrimeCount;
-		let nextLastSubmitIndex=storedLastSubmitIndex;
 		if(startIndex===-1||PRIME_LIST[startIndex]>now){
-			nextPrimeCount=0;
+			primeCount=0;
 		}
-		else if(nextPrimeCount>0){
+		else if(primeCount>0){
 			for(let i=startIndex;i <PRIME_LIST.length&&PRIME_LIST[i]<=now;i++){
-				if(nextLastSubmitIndex!==undefined&&nextLastSubmitIndex!==null){
-					if(i===nextLastSubmitIndex+1){
-						nextLastSubmitIndex=i;
-						nextPrimeCount=nextPrimeCount+1;
+				if(submitIndex!==undefined&&submitIndex!==null){
+					if(i===submitIndex+1){
+						submitIndex=i;
+						primeCount=primeCount+1;
 						break;
 					}
-					else if(i>nextLastSubmitIndex+1){
-						nextPrimeCount=0;
+					else if(i>submitIndex+1){
+						submitIndex=i;
+						primeCount=1;
 						break;
 					}
 				}
 				else{
-					nextLastSubmitIndex=i;
-					nextPrimeCount=1;
+					submitIndex=i;
+					primeCount=1;
 					break;
 				}
 			}
 		}
 		else{
-			nextLastSubmitIndex=startIndex;
-			nextPrimeCount=1;
+			submitIndex=startIndex;
+			primeCount=1;
 		}
-		ctx.gameStorage.set("lastSubmitIndex",nextLastSubmitIndex);
-		ctx.gameStorage.set("primeCount",nextPrimeCount);
-		switch(nextPrimeCount){
+		ctx.gameStorage.set("submitIndex",submitIndex);
+		ctx.gameStorage.set("primeCount",primeCount);
+		switch(primeCount){
 			case 1:
 				ctx.msg("SimPrime");
 				break;
