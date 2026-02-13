@@ -1,6 +1,6 @@
 <template>
   <main class="chain-app">
-    <img class="chain-image" src="./chain.svg" alt="chain.svg" />
+    <img class="chain-image" src="https://puzzle-image.cpphusky.xyz/chain.svg" alt="chain.svg" />
   </main>
 </template>
 
