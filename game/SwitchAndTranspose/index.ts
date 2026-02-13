@@ -151,7 +151,7 @@ export default createPlugin({
 	points:1,
 	inputs:false,
 	next:[
-		{pid:"check-point",description:"循规蹈矩解完最后一题"},
+		{pid:"read-it-over-and-over-again",description:"循规蹈矩解完最后一题"},
 	],
 	server(app){
 		app.on("init", async (_, ctx) => {

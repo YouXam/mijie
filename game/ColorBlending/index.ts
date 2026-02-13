@@ -82,7 +82,7 @@ export default createPlugin({
 	points:9999994,
 	inputs:false,
 	next:[
-		{pid:"check-point",description:"直达最后一题"},
+		{pid:"read-it-over-and-over-again",description:"直达最后一题"},
 	],
 	server(app){
 		// Initialize or return current game state
