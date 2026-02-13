@@ -20,37 +20,26 @@
 <script setup>
 import { ref } from 'vue';
 
-import imgEaster from './assets/复活节.png';
-import imgHalloween from './assets/万圣节.png';
-import imgDragonBoat from './assets/端午节.png';
-import imgValentine from './assets/情人节.png';
-import imgSpring from './assets/春节.png';
-import imgChristmas from './assets/圣诞节.png';
-import imgQixi from './assets/七夕节.png';
-import imgMidAutumn from './assets/中秋节.png';
-import imgLantern from './assets/元宵节.png';
-import imgLaba from './assets/腊八节.png';
-import imgQingming from './assets/清明节.png';
-import imgChongyang from './assets/重阳节.png';
+const baseUrl = 'https://puzzle-image.cpphusky.xyz';
 
 const images = [
 	[
-		{ id: 'easter', src: imgEaster },
-		{ id: 'halloween', src: imgHalloween },
-		{ id: 'dragon-boat', src: imgDragonBoat },
-		{ id: 'valentine', src: imgValentine },
+		{ id: 'easter', src: `${baseUrl}/1.png` },
+		{ id: 'halloween', src: `${baseUrl}/2.png` },
+		{ id: 'dragon-boat', src: `${baseUrl}/3.png` },
+		{ id: 'valentine', src: `${baseUrl}/4.png` },
 	],
 	[
-		{ id: 'spring', src: imgSpring },
-		{ id: 'christmas', src: imgChristmas },
-		{ id: 'qixi', src: imgQixi },
-		{ id: 'mid-autumn', src: imgMidAutumn },
+		{ id: 'spring', src: `${baseUrl}/5.png` },
+		{ id: 'christmas', src: `${baseUrl}/6.png` },
+		{ id: 'qixi', src: `${baseUrl}/7.png` },
+		{ id: 'mid-autumn', src: `${baseUrl}/8.png` },
 	],
 	[
-		{ id: 'lantern', src: imgLantern },
-		{ id: 'laba', src: imgLaba },
-		{ id: 'qingming', src: imgQingming },
-		{ id: 'chongyang', src: imgChongyang },
+		{ id: 'lantern', src: `${baseUrl}/9.png` },
+		{ id: 'laba', src: `${baseUrl}/10.png` },
+		{ id: 'qingming', src: `${baseUrl}/11.png` },
+		{ id: 'chongyang', src: `${baseUrl}/12.png` },
 	],
 ];
 
