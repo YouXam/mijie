@@ -119,11 +119,11 @@
 			<div class="alpha-area">
 				<h3>Alpha 透明度</h3>
 				<div class="alpha-controls">
-					<input type="range" min="0" max="10000" step="1" v-model.number="alphaValue" class="alpha-slider" @change="e => e.target.blur()" />
+					<input type="range" :min="ALPHA_MIN" :max="ALPHA_MAX" step="1" v-model.number="alphaSliderValue" class="alpha-slider" @change="e => e.target.blur()" />
 					<div class="alpha-input-group">
 						<span class="alpha-prefix">&#945; = </span>
-						<input type="number" min="0" max="10000" step="1" v-model.number="alphaValue" class="alpha-input" ref="alphaInputRef" @focus="e => e.target.select()" @blur="e => e.target.blur()" @keydown.enter="e => e.target.blur()" @keydown.esc="e => e.target.blur()" />
-						<span class="alpha-suffix"> / 10000 = {{ (alphaValue / 10000).toFixed(4) }}</span>
+						<input type="number" :min="ALPHA_MIN" :max="ALPHA_MAX" step="1" v-model.number="alphaValue" class="alpha-input" ref="alphaInputRef" @focus="e => e.target.select()" @blur="onAlphaInputBlur" @keydown.enter="onAlphaInputBlur" @keydown.esc="onAlphaInputBlur" />
+						<span class="alpha-suffix"> / {{ ALPHA_MAX }} = {{ alphaRatio }}</span>
 					</div>
 				</div>
 			</div>
@@ -160,6 +160,10 @@ const target = ref([[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]);
 const current = ref([[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]);
 const selectedColorIndex = ref(4); // white by default
 const alphaValue = ref(5000);
+const ALPHA_MIN = 1;
+const ALPHA_MAX = 10000;
+const ALPHA_RANGE = ALPHA_MAX - ALPHA_MIN;
+const ALPHA_LOG_CURVE = ALPHA_RANGE;
 const mouseHoverIndex = ref(-1);
 const keyHoverIndex = ref(-1);
 // Mouse pointer takes precedence over keyboard
@@ -171,6 +175,35 @@ const message = ref('');
 const won = ref(false);
 const loading = ref(false);
 const alphaInputRef = ref(null);
+
+function clampAlpha(value) {
+	const n = Math.round(Number(value));
+	if (!Number.isFinite(n)) return ALPHA_MIN;
+	return Math.min(ALPHA_MAX, Math.max(ALPHA_MIN, n));
+}
+
+function alphaToSlider(alpha) {
+	const normalized = (clampAlpha(alpha) - ALPHA_MIN) / ALPHA_RANGE;
+	const sliderNormalized = Math.log1p(normalized * ALPHA_LOG_CURVE) / Math.log1p(ALPHA_LOG_CURVE);
+	return ALPHA_MIN + Math.round(sliderNormalized * ALPHA_RANGE);
+}
+
+function sliderToAlpha(slider) {
+	const sliderNormalized = (clampAlpha(slider) - ALPHA_MIN) / ALPHA_RANGE;
+	const alphaNormalized = Math.expm1(sliderNormalized * Math.log1p(ALPHA_LOG_CURVE)) / ALPHA_LOG_CURVE;
+	return ALPHA_MIN + Math.round(alphaNormalized * ALPHA_RANGE);
+}
+
+const alphaSliderValue = computed({
+	get() {
+		return alphaToSlider(alphaValue.value);
+	},
+	set(value) {
+		alphaValue.value = sliderToAlpha(value);
+	},
+});
+
+const alphaRatio = computed(() => (clampAlpha(alphaValue.value) / ALPHA_MAX).toFixed(4));
 
 function roundTiesEven(x) {
 	const floor = Math.floor(x);
@@ -194,7 +227,7 @@ const displayColors = computed(() => {
 	const hi = hoverIndex.value;
 	if (hi >= 1 && hi <= 4) {
 		const fg = presetColors[selectedColorIndex.value];
-		const a = Number(alphaValue.value) / 10000;
+		const a = clampAlpha(alphaValue.value) / ALPHA_MAX;
 		result[0] = blendColor(current.value[0], fg, a);
 		result[hi] = blendColor(current.value[hi], fg, a);
 	}
@@ -228,6 +261,13 @@ function onUnhover() {
 	mouseHoverIndex.value = -1;
 }
 
+function onAlphaInputBlur(e) {
+	alphaValue.value = clampAlpha(alphaValue.value);
+	if (e && e.target) {
+		e.target.blur();
+	}
+}
+
 async function onConfirm(index) {
 	if (won.value || loading.value) return;
 	loading.value = true;
@@ -236,7 +276,7 @@ async function onConfirm(index) {
 		const result = await api('apply', {
 			index: Number(index),
 			colorIndex: Number(selectedColorIndex.value),
-			alpha: Math.round(Number(alphaValue.value)),
+			alpha: clampAlpha(alphaValue.value),
 		});
 		if (result && result.error) {
 			message.value = result.error;
@@ -307,14 +347,14 @@ function onKeyDown(e) {
 		return;
 	}
 
-	// E/Q: increase/decrease alpha by 100
+	// E/Q: increase/decrease alpha by 1
 	if (lower === 'e') {
-		alphaValue.value = Math.min(10000, Number(alphaValue.value) + 1);
+		alphaValue.value = Math.min(ALPHA_MAX, clampAlpha(alphaValue.value) + 1);
 		e.preventDefault();
 		return;
 	}
 	if (lower === 'q') {
-		alphaValue.value = Math.max(0, Number(alphaValue.value) - 1);
+		alphaValue.value = Math.max(ALPHA_MIN, clampAlpha(alphaValue.value) - 1);
 		e.preventDefault();
 		return;
 	}
