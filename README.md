@@ -572,7 +572,7 @@ export type ServerContext = {
     gameProcess: InstanceType<typeof GameProcess>,
     gameStorage: Awaited<ReturnType<InstanceType<typeof GameStorage>['game']>>,
     pass: (str?: string) => void,
-    nopass: (str?: string) => void
+    nopass: (str?: string, quiet?: boolean) => void
     // 一些工具函数被省略
 }
 ```
