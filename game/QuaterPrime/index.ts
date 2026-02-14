@@ -1,6 +1,6 @@
 import {createPlugin} from "../../src/types";
 
-const PRIME_TOLERANCE_SECONDS = 5;
+const PRIME_TOLERANCE_SECONDS = 3;
 
 const RANGE_START = Math.floor((new Date("2026-02-12 19:19:19 GMT+8")).getTime()/1000);
 const RANGE_END = Math.floor((new Date("2026-02-20 19:19:19 GMT+8")).getTime()/1000);
