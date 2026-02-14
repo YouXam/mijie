@@ -414,6 +414,9 @@ export default createPlugin({
 			if (state.won) {
 				ctx.pass();
 			}
+			else{
+				ctx.nopass(undefined,true);
+			}
 			return state;
 		});
 
@@ -444,6 +447,9 @@ export default createPlugin({
 			const state = buildState(rubik, player);
 			if (state.won) {
 				ctx.pass();
+			}
+			else{
+				ctx.nopass(undefined,true);
 			}
 			return state;
 		});

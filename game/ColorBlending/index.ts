@@ -130,6 +130,9 @@ export default createPlugin({
 				ctx.gameStorage.set('target', target);
 				ctx.gameStorage.set('current', current);
 			}
+			else{
+				ctx.nopass(undefined, true);
+			}
 
 			return { current, won };
 		});

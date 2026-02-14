@@ -129,11 +129,17 @@ function isIntegerInRange(value: number, min: number, max: number): boolean {
 	return Number.isInteger(value) && value >= min && value <= max;
 }
 
-function updateAfterOperation(state: RuntimeState, ctx: { pass: (msg?: string) => void }) {
+function updateAfterOperation(state: RuntimeState, ctx: {
+	pass: (msg?: string) => void,
+	nopass:(msg?:string,quiet?:boolean)=>void,
+}) {
 	const wasWon = state.won;
 	state.won = isSolved(state.matrix);
 	if (!wasWon && state.won) {
 		ctx.pass();
+	}
+	else{
+		ctx.nopass(undefined,true);
 	}
 }
 

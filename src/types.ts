@@ -43,7 +43,7 @@ export type ServerContext = {
     jwt: typeof jwt,
     ai: (inputs: any) => any,
     pass: (str?: string) => void,
-    nopass: (str?: string) => void
+    nopass: (str?: string, quiet?: boolean) => void
 }
 
 export type Plugin<T extends KeysType> = {

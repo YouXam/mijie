@@ -638,7 +638,7 @@ export default function game(db: Db) {
             ctx.throw(400, `Missing event`);
         }
         const gameStorage = await ctx.state.gamestorage.game(cur.pid);
-        let passed = undefined, message = '';
+        let passed = undefined, message = '', quietNopass = false;
         const context = {
             glot,
             runCode,
@@ -651,8 +651,9 @@ export default function game(db: Db) {
                 passed = true;
                 if (msg) message += msg;
             },
-            nopass: (msg?: string) => {
+            nopass: (msg?: string, quiet = false) => {
                 passed = false;
+                quietNopass = quiet;
                 if (msg) message += msg;
             }
         }
@@ -767,9 +768,11 @@ export default function game(db: Db) {
             passedinfo.percent = await insertRecord(db, record);
             res.problem = passedinfo;
         } else if (passed === false) {
-            res.problem = {
-                passed: false,
-                msg: message
+            if (!quietNopass) {
+                res.problem = {
+                    passed: false,
+                    msg: message
+                }
             }
             res.percent = await insertRecord(db, record);
         }
