@@ -41,6 +41,7 @@ export default createPlugin({
 		}))
 	)).flat(),
 	first:true,
+	record:false,
 	next:[
 		{pid:"chain",description:"循规蹈矩解完五道谜题"},
 		{pid:"color-blending",description:"一飞冲天直达最后一关"},
